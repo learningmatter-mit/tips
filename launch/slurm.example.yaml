@@ -1,0 +1,23 @@
+# Slurm profile of the fit commands, passed with --profile FILE or TIPS_SLURM_PROFILE=FILE.
+# Copy it, fill in the values of your cluster and delete what you do not need.  Every key is optional.
+
+account: YOUR_ACCOUNT            # the Slurm account to charge
+partition: YOUR_PARTITION        # the Slurm partition
+qos: null                        # the Slurm quality of service
+gres: "gpu:{gpus}"               # the GPU request, or "gpu:TYPE:{gpus}" for one type of GPU
+time: null                       # the time limit of jobs that set none
+extra: []                        # more sbatch options, e.g. ["--constraint=gpu80g"]
+
+# Any key above, for GPU jobs or CPU jobs only.
+gpu:
+  qos: null
+cpu:
+  partition: YOUR_CPU_PARTITION
+  extra: ["--requeue"]
+
+python: /path/to/env/bin/python  # Python of the jobs (default: the one that submits)
+env:                             # environment variables of every job
+  HF_HOME: /path/to/cache/huggingface
+  TIPS_CATALOG: /path/to/catalog.yaml
+
+gpu_cap: null                    # refuse a build that could take you above this number of GPUs (counted with squeue)

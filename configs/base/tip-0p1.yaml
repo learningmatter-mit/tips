@@ -1,0 +1,236 @@
+# The base model of TIP 0.1 (level pbe): five members (seeds 42-46) of each trunk, esen and painn.  Read by
+# python -m tips.fit.base.
+#
+# To change the recipe, write a new file that includes this one and lists only the changes.  Mappings merge key by key.
+#
+#   include: tip-0p1.yaml
+#   experiment:
+#     training:
+#       max_steps: 160000
+#
+# data:NAME is a dataset of the catalog (docs/training.md).  {seed} is the seed of the member.
+name: tip-0p1
+description: The base models of TIP 0.1, trained for 80,000 steps on the QHA and MD labels of uma-s-1p1.
+# One member per seed: m0 to m4.
+seeds: [42, 43, 44, 45, 46]
+# The training config of every member (keys of tips.training.ExperimentConfig).
+experiment:
+  cache_root: data:tip-0p1/training-cache
+  sidecar_root: data:tip-0p1/training-cache-sidecar
+  layers_root: data:tip-0p1/training-cache-layers
+  l2_root: data:tip-0p1/training-cache-l2
+  static_nodes_root: data:tip-0p1/training-cache-static-nodes
+  instability_labels: data:tip-0p1/instability-labels
+  model:
+    embedding_dim: 512
+    cutoff_A: 6.0
+    max_atomic_number: 100
+    einstein_temperature_min: 0.0001
+    temperature_scale_K: 4000.0
+    volume_floor_A3: 1.0e-06
+    bulk_floor_GPa: 0.001
+    bulk_init_offset_GPa: 100.0
+    pressure_derivative_floor: 1.5
+    backend: triton
+    radial_table_bins: 1024
+    volume_anchor: reference
+    thermal_basis: spectral
+    eos_form: gruneisen
+    mass_prior: true
+    spectral_linear_correction: false
+    zero_point: include
+    anharmonic: true
+    anharmonic_bound_eV: 3.0
+    anharmonic_volume_coupling: true
+    anharmonic_volume_exponent_init: 4.0
+    anharmonic_offset: true
+    anharmonic_offset_sign: nonpositive
+    instability_gate: structure
+    instability_gate_detach: true
+    gruneisen_log_scale_bound: 4.0
+    response_derivatives: reverse
+    fused_query_modes: true
+    anchor_log_volume_bound: 0.25
+    thermal_uma_features: true
+    thermal_relaxation: exact
+    gruneisen_q_min: -1.0
+    gruneisen_q_max: 3.0
+    gruneisen_compression_cap: 1.0
+    anharmonic_zero_point: true
+    thermal_uma_columns: all
+    gruneisen_negative_bound: 2.0
+    gruneisen_spectral_components: true
+    uma_invariant_smoothing: 0.01
+    uma_invariant_smoothing_form: ratio
+    uma_invariant_smoothing_l1: 0.0
+    instability_gate_local: true
+  loader:
+    validation_max_structures: 32
+    num_workers: 16
+    pin_memory: true
+  optimizer:
+    learning_rate: 0.0006
+    weight_decay: 1.0e-05
+    beta1: 0.9
+    beta2: 0.999
+  training:
+    max_steps: 80000
+    warmup_steps: 250
+    validation_interval: 20000
+    log_interval: 20
+    gradient_clip_norm: 10.0
+    gradient_skip_factor: 50.0
+    spike_recovery_consecutive: 5
+    spike_recovery_interval: 100
+    spike_recovery_max_restores: 3
+    bulk_modulus_max_GPa: 1000.0
+    static_node_enthalpy_weight: 3.0
+    static_node_volume_weight: 0.3
+    physics_queries_per_structure: 16
+    physics_penalty_weight: 1.0
+    physics_max_pressure_GPa: 40.0
+    physics_cp_ceiling_kB: 6.0
+    md_dg_weight: 1.0
+    md_volume_weight: 1.0
+    md_volume_tolerance: 0.005
+    classical_loss_weight: 1.0
+    md_state_loss_weight: 1.0
+    md_polymorph_weight: 4.0
+    instability_gate_weight: 0.1
+    instability_stable_THz: 0.1
+    instability_unstable_THz: 1.0
+    md_polymorph_family_balance: 1.0
+    md_polymorph_partner_scale_meV: 5.0
+    md_polymorph_partner_floor: 0.2
+    loss_weight_schedules:
+      qha:
+      - [0.5, 1.0]
+      - [1.0, 0.25]
+      classical:
+      - [0.5, 1.0]
+      - [1.0, 0.25]
+      polymorph:
+      - [0.5, 1.0]
+      - [1.0, 2.0]
+      qha_pair:
+      - [0.5, 1.0]
+      - [1.0, 2.0]
+    anharmonic_volume_exponent_prior_weight: 0.01
+    anharmonic_volume_exponent_prior: 4.0
+    physics_query_modes: [0, 3]
+    qha_pair_rate: 0.1
+    qha_pair_partner_scale_meV: 5.0
+    qha_pair_partner_floor: 0.2
+    qha_pair_family_balance: 1.0
+    spectral_node_log_weight: 0.374
+    spectral_node_mean_weight: 0.374
+    spectral_node_square_weight: 0.374
+    spectral_node_entropy_weight: 1447.28
+    qha_pair_ds_weight: 5789.12
+    spectral_pair_weight: 4.0
+    physics_mechanical_weight: 1.0
+    physics_cold_queries_per_structure: 4
+    physics_classical_queries_per_structure: 8
+    physics_classical_temperature_range_K: [300.0, 4000.0]
+    anharmonic_cubic_ridge_weight: 0.02
+    physics_classical_temperature_melting_factor: 2.0
+    md_anharmonic_target_weight: 1.0
+    checkpoint_interval: 2000
+    checkpoint_keep: 3
+    loss_rollback: true
+  loss_weights:
+    gibbs_residual_eV_per_atom: 1.0
+    volume_A3_per_atom: 0.25
+    entropy_eV_per_atom_K: 1447.28
+    heat_capacity_cp_eV_per_atom_K: 289.45599636993006
+    bulk_modulus_GPa: 0.003
+    thermal_expansion_1_per_K: 5000.0
+  provider:
+    queries_per_material: 8
+    md_pairs_path: data:tip-0p1/md-tables/md_pairs.parquet
+    md_pairs_per_material: 4
+    classical_queries_per_material: 4
+    md_states_path: data:tip-0p1/md-tables/md_states.parquet
+    md_states_per_material: 4
+    md_weight_materials: data:tip-0p1/md-weight-materials
+    md_weight_factor: 16
+    md_min_theta_eff_K: 30.0
+    md_polymorph_pairs_path: data:tip-0p1/md-tables/polymorph_pairs.parquet
+    md_polymorph_states_per_pair: 8
+    qha_pair_table_path: data:tip-0p1/md-tables/qha_pairs.parquet
+    qha_pair_states: 8
+    qha_pair_min_temperature_K: 100.0
+    qha_pair_max_temperature_K: 2000.0
+    qha_pair_max_pressure_GPa: 40.0
+    qha_pair_zero_pressure_fraction: 0.5
+    precomputed_queries: data:tip-0p1/training-queries
+    qha_temperature_melting_factor: 1.2
+    qha_temperature_melting_taper: 0.8
+    md_label_weight_column: weight
+    md_anharmonic_target_path: data:tip-0p1/md-anharmonic-targets
+  spectral_nodes_root: data:tip-0p1/training-cache-spectral-nodes
+
+# Per trunk: options merged over `experiment` and the resources of a training job.  The loader limits are per GPU, which
+# gives both trunks 256 structures per step.
+trunks:
+  esen:
+    experiment:
+      model:
+        trunk: esen
+        hidden_dim: 256
+        num_rbf: 64
+        num_layers: 2
+        trunk_norm: separate
+        l2_features: none
+      loader:
+        max_atoms: 32768
+        max_edges: 4000000
+        max_structures: 64
+    resources: {gpus: 4, cpus: 64, mem: 192G, time: "23:50:00"}
+  painn:
+    experiment:
+      model:
+        trunk: painn
+        hidden_dim: 512
+        num_rbf: 16
+        num_layers: 3
+        trunk_norm: joint
+        l2_features: norms
+      loader:
+        max_atoms: 65536
+        max_edges: 8000000
+        max_structures: 256
+    resources: {gpus: 1, cpus: 32, mem: 96G, time: "23:50:00"}
+
+# The evaluation and benchmark of each member.  They use its training config with `experiment` merged over it.
+evaluation:
+  experiment:
+    cache_root: data:tip-0p1/evaluation-cache
+    l2_root: data:tip-0p1/evaluation-cache-l2
+    layers_root: data:tip-0p1/evaluation-cache-layers
+    provider:
+      md_pairs_path: data:tip-0p1/evaluation-md-tables/md_pairs.parquet
+      md_states_path: data:tip-0p1/evaluation-md-tables/md_states.parquet
+    sidecar_root: data:tip-0p1/evaluation-cache-sidecar
+    static_nodes_root: data:tip-0p1/evaluation-cache-static-nodes
+  benchmark_max_atom_queries: 600000
+  resources: {gpus: 1, cpus: 16, mem: 96G, time: "06:00:00"}
+
+# The interval calibrators of level pbe, fitted on the validation predictions of the members (tips.fit.train.uq).
+calibration:
+  resources: {cpus: 16, mem: 160G, time: "04:00:00"}
+# Further files of the package: the dynamic-stabilization risk classifier (tips.fit.train.uq_risk) and melting model.
+package:
+  risk_model: data:tip-0p1/risk-model
+  melting_model: data:tip-0p1/melting-model
+  block_features_dtype: float32   # as in experiment.layers_root
+
+# Changes made by --smoke, which trains members 0 and 1 of each trunk for a few steps.
+smoke:
+  experiment:
+    training:
+      max_steps: 20
+      warmup_steps: 5
+      validation_interval: 20
+      log_interval: 5
+      checkpoint_interval: 10

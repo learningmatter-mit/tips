@@ -1,0 +1,60 @@
+# Au-Pt: one member of the level experimental, fitted to the miscibility gap at 1000 and 1200 K.
+# python -m tips.fit.alloy --alloy au-pt reads this file for either trunk.  docs/alloys.md explains the keys.
+system:
+  elements: [Au, Pt]  # x is the fraction of the second element
+  lattice_A: [4.17, 3.97]  # starting fcc lattice parameters of the elements
+  features: {triangle: false, environment: 3}  # optional terms of the cluster expansion
+  seed: 4000  # of the design cells
+  # temperatures and Pt atoms of the cells sampled from a first cluster expansion (r2)
+  coverage: {T_K: [1000.0, 1300.0], n: [6, 11, 16, 22, 86, 92, 97, 102]}
+fit:
+  cells: ["data:alloys/cells/aupt/design", "data:alloys/cells/aupt/r2"]
+  T_K: [1000.0, 1200.0]
+# Measured data for the report only.
+heldout:
+  T_K: [900.0, 1100.0, 1300.0, 1400.0]
+# Three digitized phase diagrams: [T (K), Au-rich x, Pt-rich x] of the gap and [T (K), x] of the critical point.  The
+# target is the mean of the diagrams with their standard deviation as its uncertainty.
+diagrams:
+  # A. S. Darling, R. A. Mintern, and J. C. Chaston, J. Inst. Met. 81, 125 (1952-53)
+  darling1953:
+    gap:
+      - [1200.0, 0.3031, 0.8966]
+      - [1300.0, 0.3477, 0.8535]
+      - [1400.0, 0.3998, 0.8014]
+      - [1450.0, 0.4338, 0.7649]
+      - [1500.0, 0.4877, 0.7070]
+    critical: [1530.5, 0.5987]
+  # G. Borelius, Trans. AIME 191, 477 (1951), doi:10.1007/BF03397338
+  borelius1951:
+    gap:
+      - [1000.0, 0.2069, 0.9451]
+      - [1100.0, 0.2390, 0.9272]
+      - [1200.0, 0.2779, 0.9016]
+      - [1300.0, 0.3278, 0.8638]
+      - [1400.0, 0.3969, 0.8039]
+      - [1450.0, 0.4473, 0.7555]
+      - [1500.0, 0.5372, 0.6603]
+    critical: [1507.0, 0.5954]
+  # Yu. I. Vesnin and Yu. V. Shubin, J. Less-Common Met. 142, 213 (1988), doi:10.1016/0022-5088(88)90179-8
+  vesnin1988:
+    gap:
+      - [900.0, 0.1969, 0.9779]
+      - [1000.0, 0.2335, 0.9656]
+      - [1100.0, 0.2712, 0.9505]
+      - [1200.0, 0.3106, 0.9320]
+      - [1300.0, 0.3523, 0.9096]
+      - [1400.0, 0.3983, 0.8823]
+      - [1450.0, 0.4239, 0.8666]
+      - [1500.0, 0.4526, 0.8494]
+    critical: [1561.0, 0.495]
+    critical_is_lower_bound: true  # the diagram has no closed top
+# The gap and critical temperature computed before and after the fit, with one Monte Carlo run per seed.
+boundaries:
+  binodal_T: [900.0, 1000.0, 1100.0, 1200.0, 1300.0, 1400.0, 1500.0, 1600.0]
+  tc_T: [1400.0, 1500.0, 1600.0, 1700.0, 1800.0, 1900.0, 2000.0]
+  seeds: [11, 12, 13, 14]
+# Changes to the schedule (tips.alloys.calibration.options.DEFAULT).
+loop:
+  # with equal steps the composition network would lower the mixing energy across the whole gap
+  obs_lr_groups: {composition: 0.1}

@@ -1,0 +1,95 @@
+# The protocol of the quasi-harmonic labels TIP was trained on (tips.labels.qha.protocol.DEFAULT_PROTOCOL).
+# To change it, edit a copy and pass it with python -m tips.labels.qha run --protocol FILE.
+model:
+  name: uma-s-1p1                # fairchem registry name (Hugging Face facebook/UMA)
+  task: omat
+  checkpoint_sha256: 07068e9c76702ca173d13155095f2117c1b327ec228557e64cd2709c777b824a
+  inference:                     # fairchem InferenceSettings
+    execution_mode: general
+    tf32: false
+    base_precision_dtype: float32
+    activation_checkpointing: false
+    merge_mole: true             # merged for one composition, so every material gets a fresh model
+    compile: false
+    external_graph_gen: false
+    internal_graph_gen_version: 2
+  force_batch_atoms: 4800        # atoms per force call, reduced in proportion on GPUs with less than 139 GiB
+strain_grid: {start: -0.12, stop: 0.06, step: 0.01}   # linear strain: 19 volumes, 0.68-1.19 of the relaxed one
+compression_floor_minimum: -0.25 # lowest strain that a floor of a material (run --floors) can reach
+center_gate: soft_mode           # skip the other volumes if the relaxed one has a mode below -0.02 THz
+phonons:
+  minimum_supercell_length_A: 22.0
+  maximum_supercell_atoms: 2400
+  displacement_A: 0.005          # displacements of both signs
+  mesh_spacing_inv_A: 0.008333333333333333   # 1/120 (reciprocal lengths without 2 pi), even mesh
+  minimum_frequency_THz: -0.02   # soft-mode tolerance.  Modes <= 0 are left out of the thermal sums
+  asr_bounds:                    # limits of the acoustic sum rule correction
+    raw_translational_max_abs_eV_A2: 0.0007
+    traditional_translational_max_abs_eV_A2: 1.0e-12
+    correction_max_abs_eV_A2: 0.1
+    correction_rms_eV_A2: 0.007
+    correction_relative_rms: 0.025
+    traditional_closest_three_Gamma_max_abs_thz: 0.001
+structure:
+  center_relaxation:             # zero pressure, space group fixed: BFGS at fixed cell, then with the cell
+    fixed_cell_maximum_steps: 60
+    fixed_cell_projected_fmax_ev_per_A: 0.02
+    idempotence:
+      maximum_atomic_displacement_A: 0.01
+      maximum_cell_shape_change_frobenius: 0.001
+      maximum_energy_change_ev_per_atom: 0.0001
+      maximum_volume_fraction_change: 0.0001
+    maximum_chunks: 4
+    maximum_projected_deviatoric_stress_gpa: 0.05
+    maximum_projected_hydrostatic_stress_gpa: 0.05
+    maximum_step_A: 0.05
+    maximum_steps: 900
+    maximum_target_volume_relative_error: 0.0001
+    projected_fmax_ev_per_A: 0.001
+  fixed_volume_relaxation:       # positions and cell shape at each volume
+    fixed_cell_maximum_steps: 60
+    fixed_cell_projected_fmax_ev_per_A: 0.02
+    idempotence:
+      maximum_atomic_displacement_A: 0.01
+      maximum_cell_shape_change_frobenius: 0.001
+      maximum_energy_change_ev_per_atom: 0.0001
+      maximum_volume_fraction_change: 0.0001
+    maximum_chunks: 4
+    maximum_projected_deviatoric_stress_gpa: 0.05
+    maximum_projected_hydrostatic_stress_gpa: 0.05
+    maximum_step_A: 0.05
+    maximum_steps: 600
+    maximum_target_volume_relative_error: 0.0001
+    projected_fmax_ev_per_A: 0.001
+  checked_logm: {max_cache_entries: 64, residual_ceiling: 1.0e-10}
+  phase_definition:              # largest change of the input by its symmetrization
+    maximum_initial_symmetrization_cell_shape_change: 0.001
+    maximum_initial_symmetrization_displacement_A: 0.01
+    maximum_initial_symmetrization_volume_fraction: 0.001
+  volume_path:
+    adaptive_trigger:            # a step above either value is checked in reverse
+      maximum_deviatoric_log_strain_norm: 0.01
+      maximum_internal_displacement_A: 0.01
+    fixed_grid_endpoint_diagnostic:
+      gauge_clean_comparison:
+        mapping: {search_angle_tol_deg: 15, search_ltol: 0.3, search_stol: 0.5}
+      relaxation_tightening:
+        additional_chunks: 2
+        force_tolerance_factor: 0.5
+        idempotence_tolerance_factor: 0.5
+        maximum_steps_factor: 2
+        optimizer_step_factor: 0.5
+      same_volume_agreement:
+        mapping: {search_angle_tol_deg: 15, search_ltol: 0.3, search_stol: 0.5}
+        maximum_deviatoric_log_strain_norm: 0.001
+        maximum_energy_difference_ev_per_atom: 0.0001
+        maximum_internal_displacement_A: 0.01
+        maximum_volume_fraction_difference: 0.0001
+outputs:                         # G, V, B, S, C_P and alpha of each material (tips.labels.qha.eos)
+  temperatures_K: {start: 0.0, stop: 4000.0, step: 5.0}
+  pressures_GPa: {start: 0.0, stop: 40.0, step: 5.0}
+  node_classes: relative_asr     # volumes of the fit: relative_asr (training labels) or engine
+  reference_fit: central         # Vinet fit of the nine volumes around the minimum of each isotherm
+  label_qc: strict_states
+  zero_point: include
+  volume_window: mask            # mask states whose volume is outside the computed range

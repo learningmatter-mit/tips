@@ -1,0 +1,121 @@
+# The level experimental: an adapter for each member of the level r2scan, fitted to measurements, with its
+# calibrators.  Read by python -m tips.fit.experimental.  The datasets data:experimental/* have to be supplied
+# (docs/experimental_data.md).
+#
+# `options` are the command-line options of the tool that runs, with underscores for dashes: true sets a flag, false or
+# null leaves an option out, a list is joined with commas and a mapping gives key=value pairs.  ${name} is a value of
+# `paths`, data:NAME a dataset of the catalog (docs/training.md) and {fold} the cross-validation fold.
+#
+# To change the recipe, write a new file that includes this one and lists only the changes:
+#
+#   include: tip-0p1.yaml
+#   adapter:
+#     options:
+#       composition_l2: 0.1
+name: tip-0p1
+description: The level experimental of TIP 0.1, fitted to measured thermochemistry, volumes and phase transitions.
+paths:
+  targets: data:experimental/targets
+# Environment of every job: the precision of the UMA block features.
+env:
+  TIPS_BLOCK_FEATURES_DTYPE: float32
+# The electronic and magnetic heads of each base member, fitted to computed labels before the measurements.
+distillation:
+  targets: data:tip-0p1/static-targets
+  electronic: data:tip-0p1/electronic
+  magnetic: data:tip-0p1/magnetic-sites
+  exclusions: data:tip-0p1/distill-exclusions
+  steps: 8000
+  batch: 2048
+  lr: 0.001
+adapter:
+  options:
+    # the level the adapter corrects
+    stack_level: r2scan
+    features: data:experimental/features
+    # targets and their weight columns
+    targets: ${targets}
+    cell_volumes: ${targets}/cells.parquet
+    formation: ${targets}/formation.parquet
+    form_weights: ${targets}/form_weights.parquet
+    poly_weight_column: poly_label_factor
+    s_weight_column: s298_label_factor
+    pair_weight_column: row_weight
+    relax_flags: ${targets}/relax_symmetry.csv
+    structures: ${targets}/structures.parquet
+    tie_references: ${targets}/tie_metals.parquet
+    tie_every: 5
+    tie_l2: 1.0
+    eval_transitions: ${targets}/eval_transitions.parquet
+    eval_formation: ${targets}/eval_formation.parquet
+    eval_gibbs: ${targets}/gibbs.parquet
+    # training structures of the spectral penalty
+    distill_targets: data:tip-0p1/static-targets
+    # loss and schedule
+    element_references: true
+    loss_terms: [cp, s, h, v, vcell, pair, form, s298]
+    weights: {v: 2.0}
+    steps: 1000
+    eval_steps: [1000]
+    save_cv_step: 1000
+    chunks: 2
+    energy_steps: 150
+    # terms
+    add_terms: [metal_offset, anharmonic_scale, teacher_composition, teacher_scale, spectral_local, magnetic_tstar]
+    drop_terms: [electronic, static_offset]
+    freeze: [electronic_dos, magnetic, escale]
+    electronic_pressure_exponent: 1.5
+    fit_hubbard_init: true
+    spectral_l2: 0.3
+    spectral_cache_l2: 1.0
+    spectral_inputs: composition
+    electronic_scale_l2: 0.01
+    magnetic_scale_l2: 0.01
+    anharmonic_scale_l2: 0.01
+    pressure_pair_rel: 0.5
+    pressure_pair_ref: 9.8
+    scale_lr: 0.01
+    scale_fixed: [element, oxide]
+    # where the offsets apply: local composition around each atom and +U edges
+    local_rules: true
+    local_request: atom
+    local_means: true
+    local_means_passes: 6
+    local_means_weights: balanced
+    offset_gates: sphere
+    hubbard_fraction: 0.05
+    hubbard_fraction_start: 0.025
+    hubbard_nonmetal: [0.07, 0.11]
+    magnetic_site_gate: open_shell
+    # the magnetic ordering temperature, one network per fold
+    tstar_network_folds: data:experimental/tstar-networks/tstar_{fold}.safetensors
+    tstar_inputs: lattice
+    # outputs
+    save_predictions: true
+    save_adapter: true
+# Steps after the fit, in order, each on the adapters of the previous one (tips.fit.adapter.posthoc).  This one adds a
+# table without training (steps: 0).  alias_step saves its predictions under the step that the evaluation reads.
+posthoc:
+  - name: electronic
+    # the electronic term per element, from a table of bare-band values
+    options:
+      steps: 0
+      eval_steps: [0]
+      add_terms: [element_electronic]
+      loss_terms: [cp, s, h, s298]
+      element_gamma_table: data:tip-0p1/element-gamma-table
+      element_electronic_scope: atom_masked
+      element_electronic_cap: 4.0
+      save_start_adapters: true
+      alias_step: 1000
+# The interval calibrators, fitted on the held-out errors of cross-validation (tips.fit.adapter.calibrate).  The view
+# clean leaves out the rows of targets/rules/exclusions_eval.parquet.  false skips this step.
+calibrate:
+  view: clean
+# Options of --smoke.
+smoke:
+  distillation: {steps: 3, batch: 256}
+  adapter:
+    steps: 20
+    eval_steps: [20]
+    save_cv_step: 20

@@ -1,0 +1,18 @@
+# Ag-Cu: one member of the level experimental, fitted to the Ag-rich solvus at 909 and 980 K.
+# python -m tips.fit.alloy --alloy ag-cu reads this file for either trunk.  docs/alloys.md explains the keys.
+system:
+  elements: [Ag, Cu]  # x is the fraction of the second element
+  lattice_A: [4.155, 3.635]  # starting fcc lattice parameters of the elements
+  features: {triangle: true, environment: 0}  # optional terms of the cluster expansion
+  seed: 5000  # of the design cells
+  # temperatures and Cu atoms of the cells sampled from a first cluster expansion (r2)
+  coverage: {T_K: [800.0, 1000.0], n: [2, 4, 7, 11, 97, 101, 104]}
+# The table with the measured compositions (docs/experimental_data.md, "The alloy fit").
+measurements: data:experimental/alloys/boundaries/boundaries.csv
+fit:
+  cells: ["data:alloys/cells/agcu/design", "data:alloys/cells/agcu/r2"]
+  T_K: [909.0, 980.0]
+  sigma: 0.05  # of log10 x
+# Measured data for the report only.
+heldout:
+  T_K: [794.0, 1020.0, 1033.0]

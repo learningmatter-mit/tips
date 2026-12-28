@@ -1,0 +1,87 @@
+[project]
+name = "tips"
+version = "0.1.0"
+description = "Thermodynamic interatomic potentials"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Juno Nam" }]
+requires-python = ">=3.12,<3.13"
+keywords = [
+    "crystals",
+    "free energy",
+    "interatomic potentials",
+    "machine learning",
+    "materials science",
+    "phase diagrams",
+    "thermodynamics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "ase>=3.26.0",
+    "fairchem-core==2.21.0",
+    "huggingface-hub>=0.27.1",
+    "numpy>=2.0,<2.5",
+    "pandas>=2.2",
+    "pyarrow>=20",
+    "pyyaml>=6",
+    "safetensors>=0.5",
+    "scikit-learn>=1.7",
+    "scipy>=1.15",
+    "spglib>=2.5",
+    "torch==2.8.0",
+    "tqdm>=4.67",
+]
+
+[project.urls]
+Repository = "https://github.com/learningmatter-mit/tips"
+Paper = "https://arxiv.org/abs/2608.14502"
+Models = "https://huggingface.co/recisic/tips"
+Data = "https://huggingface.co/datasets/recisic/tips-data"
+
+[project.scripts]
+tips-fit = "tips.fit.__main__:main"
+
+[project.optional-dependencies]
+# Quasi-harmonic labels (docs/labels_qha.md). phonopy and phonors are pinned because the numerics depend on them.
+labels = [
+    "phonopy==4.4.0",
+    "phonors==0.3.0",
+    "pymatgen>=2025.10.7",
+]
+# Figures of the alloy calibration reports.
+plots = [
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

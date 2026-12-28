@@ -1,0 +1,31 @@
+{
+ "default": "omat-uma50",
+ "format": "tips-microuma-models-v1",
+ "models": {
+  "omat-uma50": {
+   "cutoff_A": 6.0,
+   "description": "microUMA omat-uma50, the potential of the molecular-dynamics labels: a one-hop model (6 A cutoff, no message passing beyond it) distilled from UMA-S-1.1 (OMat task) on OMat24 with a 50% teacher-label blend.",
+   "files": {
+    "torch_config": {
+     "description": "PyTorch architecture: the MicroUMA constructor arguments",
+     "filename": "omat-uma50.json",
+     "sha256": "c1747db3be56b7181a8acb19c21f1a4b686130e0691809ee8d757f732e8f4ff0",
+     "size_bytes": 2978
+    },
+    "torch_state": {
+     "description": "PyTorch tensors of the same model (exponential-moving-average weights)",
+     "filename": "omat-uma50.safetensors",
+     "sha256": "92b01e0ea93830a8cf92e3bd795e29d083d0af4be7ef778398272a981942fefc",
+     "size_bytes": 8266636
+    },
+    "weights": {
+     "description": "native weights (CUDA core and LAMMPS plugin, profile plus-k2-w384-deep-film2-bilinear-r16-cross-r64)",
+     "filename": "omat-uma50.weights-v2.bin",
+     "sha256": "2316063ef176f9efd96adade89d51cb86918d2b04b4a2e10ecbf2f7aaa589f0f",
+     "size_bytes": 57554012
+    }
+   },
+   "profile": "plus-k2-w384-deep-film2-bilinear-r16-cross-r64"
+  }
+ }
+}

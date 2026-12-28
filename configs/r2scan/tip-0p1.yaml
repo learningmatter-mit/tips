@@ -1,0 +1,57 @@
+# The level r2scan: an overlay for each base member and its interval calibrators.  Read by python -m tips.fit.r2scan.
+#
+# `options` are the command-line options of the tool that runs, with underscores for dashes: true sets a flag, false or
+# null leaves an option out, a list is joined with commas and a mapping gives key=value pairs.  ${name} is a value of
+# `paths`, and data:NAME a dataset of the catalog (docs/training.md).
+#
+# To change the recipe, write a new file that includes this one and lists only the changes:
+#
+#   include: tip-0p1.yaml
+#   fit:
+#     options:
+#       steps: 10000
+name: tip-0p1
+description: The level r2scan of TIP 0.1, fitted to labels of pet-omatpes-l and uma-s-1p2p1-ft-r2scan.
+paths:
+  static_targets: data:tip-0p1/static-targets
+  eos_labels: data:tip-0p1/r2scan-eos-labels
+# The harmonic r2SCAN labels of the fits and calibrators.  Their manifest must say complete=true.
+labels: data:tip-0p1/r2scan-labels
+# The adapter inputs of the base members (extract_adapter_inputs), if the parent has none.
+inputs:
+  options:
+    ntasks: 20
+# The static energy of members 0-9 (distill_experimental).  Member k has seed 42 + k and starts from base member k mod 5.
+static:
+  options:
+    targets: ${static_targets}
+    exclude_ids: data:tip-0p1/static-exclude-ids
+    steps: 20000
+# The spectral and volume parts of each base member (fit_overlay fit).
+fit:
+  options:
+    steps: 6000
+    volume_steps: 6000
+# The correction of the bulk modulus (fit_eos).
+eos:
+  options:
+    eos_labels: ${eos_labels}
+    steps: 4000
+# The interval calibrators of the level (calibrate).
+calibrate:
+  options:
+    static_targets: ${static_targets}
+    eos_labels: ${eos_labels}
+# Options of --smoke: short fits of members 0, 1 and 5 of each trunk, without calibrators.
+smoke:
+  static:
+    steps: 20
+  fit:
+    limit: 3000
+    steps: 60
+    volume_steps: 60
+    every: 20
+  eos:
+    limit: 3000
+    steps: 60
+    every: 20

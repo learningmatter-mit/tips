@@ -1,0 +1,23 @@
+# Al-Sc: one member of the level experimental, fitted to the solvus of Sc in Al at 793, 813, 833 and 853 K.
+# python -m tips.fit.alloy --alloy al-sc reads this file for either trunk.  docs/alloys.md explains the keys.
+system:
+  elements: [Al, Sc]  # the solvent and the solute; x is the fraction of the solute
+  lattice_A: [4.04]  # starting fcc lattice parameter of the solvent
+  # the competing phase, L1_2 Al3Sc (arguments of ase.spacegroup.crystal)
+  phase:
+    symbols: [Sc, Al]
+    basis: [[0.0, 0.0, 0.0], [0.0, 0.5, 0.5]]
+    spacegroup: 221
+    cellpar: [4.10, 4.10, 4.10, 90.0, 90.0, 90.0]
+# The table with the measured compositions (docs/experimental_data.md, "The alloy fit").
+measurements: data:experimental/alloys/boundaries/boundaries.csv
+fit:
+  cells: ["data:alloys/cells/alsc/cells"]
+  T_K: [853.0, 833.0, 813.0, 793.0]
+  sigma: 0.1  # of log10 x
+  # atoms of the dilute cell.  108 is the smallest without solute-solute interaction, and the solution entropy grows
+  # with larger cells.
+  size: 108
+# Measured data for the report only.
+heldout:
+  T_K: [913.0, 893.0, 873.0, 863.0, 773.0, 743.0]
